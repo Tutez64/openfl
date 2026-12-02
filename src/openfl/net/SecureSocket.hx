@@ -138,8 +138,6 @@ class SecureSocket extends Socket
 		#end
 	}
 
-	@:noCompletion private var __verifyCert:Bool = true;
-
 	@:noCompletion private var __peerCertificate:#if sys Certificate #else Dynamic #end;
 
 	/**
@@ -309,9 +307,7 @@ class SecureSocket extends Socket
 		#if sys
 		try
 		{
-			var secureSocket = new SysSecureSocket();
-			if (!__verifyCert) secureSocket.verifyCert = false;
-			__socket = secureSocket;
+			__socket = new SysSecureSocket();
 		}
 		catch (e:Dynamic)
 		{

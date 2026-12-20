@@ -31,7 +31,15 @@ class Context3DDisplayObjectContainer
 	{
 		displayObjectContainer.__cleanupRemovedChildren();
 
-		if (!displayObjectContainer.__renderable || displayObjectContainer.__worldAlpha <= 0) return;
+		if (!displayObjectContainer.__renderable || displayObjectContainer.__worldAlpha <= 0)
+		{
+			displayObjectContainer.__drawsNothing = false;
+			return;
+		}
+
+		// Nothing to draw at the last render, and nothing changed at or below it since
+		if (displayObjectContainer.__drawsNothing && !displayObjectContainer.__renderDirty) return;
+		displayObjectContainer.__drawsNothing = false;
 
 		if (__renderSingleBitmapColorMatrixFilter(displayObjectContainer, renderer))
 		{
@@ -57,6 +65,7 @@ class Context3DDisplayObjectContainer
 				}
 
 				displayObjectContainer.__renderDirty = false;
+				displayObjectContainer.__drawsNothing = __isEmpty(displayObjectContainer);
 			}
 			else
 			{
@@ -429,6 +438,32 @@ class Context3DDisplayObjectContainer
 		{
 			renderer.__renderDrawableMask(child);
 		}
+	}
+
+	/**
+		Whether there is nothing to draw in a container that was just rendered, at any depth. Only containers are looked
+		into: any other child counts as something, even when it is not visible. An opaque background does not, as a
+		container without anything in it has no size.
+	**/
+	private static function __isEmpty(container:DisplayObjectContainer):Bool
+	{
+		if (container.__drawableType != SPRITE
+			|| (container.__graphics != null && container.__graphics.__commands.length > 0)
+			|| container.__filters != null
+			|| container.__cacheAsBitmap
+			|| container.__cacheBitmap != null
+			|| container.__customRenderEvent != null) return false;
+
+		for (child in container.__children)
+		{
+			if (child.__drawsNothing) continue;
+			if (child.__drawableType != SPRITE) return false;
+
+			var childContainer:DisplayObjectContainer = cast child;
+			if (childContainer.__children.length > 0 || !__isEmpty(childContainer)) return false;
+		}
+
+		return true;
 	}
 }
 

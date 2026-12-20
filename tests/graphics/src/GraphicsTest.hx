@@ -16,6 +16,7 @@ import utest.Assert;
 import utest.Test;
 
 #if !flash
+@:access(openfl.display.DisplayObject)
 @:access(openfl.display.Graphics)
 #end
 class GraphicsTest extends Test
@@ -46,10 +47,13 @@ class GraphicsTest extends Test
 
 	public function testUpdateInitializesRenderState()
 	{
-		var graphics = new Shape().graphics;
+		var shape = new Shape();
+		var graphics = shape.graphics;
 
 		graphics.beginFill(0xFF0000);
 		graphics.drawRect(0, 0, 100, 100);
+		// as a render does: the shape's transforms, which can be allocated lazily too, before its graphics
+		shape.__updateTransforms();
 		graphics.__update(new Matrix(), 1);
 
 		Assert.notNull(graphics.__renderTransform);

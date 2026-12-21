@@ -126,6 +126,8 @@ class Context3DDisplayObjectContainer
 			}
 			filter.__renderDirty = false;
 			leaf.__renderDirty = false;
+			// a leaf can be a container with graphics: it forgets having nothing to draw, as renderDrawable does
+			leaf.__drawsNothing = false;
 			displayObjectContainer.__renderDirty = false;
 			return true;
 		}
@@ -140,6 +142,7 @@ class Context3DDisplayObjectContainer
 			{
 				__renderColorMatrixLeaf(multiLeaf, colorMatrixFilter, renderer);
 				multiLeaf.__renderDirty = false;
+				multiLeaf.__drawsNothing = false;
 			}
 
 			filter.__renderDirty = false;
